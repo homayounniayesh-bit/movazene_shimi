@@ -1,0 +1,1591 @@
+﻿<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#8a73cb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="موازنه شیمی" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <title>بازی موازنه شیمی</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f6fb;
+      --bg2: #eeedf7;
+      --surface: rgba(255, 255, 255, 0.84);
+      --surface2: rgba(251, 250, 255, 0.88);
+      --ink: #2c3147;
+      --muted: #7c8199;
+      --line: #e5e3f0;
+      --primary: #8a73cb;
+      --primary-dark: #7660b8;
+      --primary-soft: #f1edfb;
+      --blue: #6b92ce;
+      --blue-soft: #eaf1fb;
+      --navy: #3a4166;
+      --pink: #cf85ae;
+      --pink-soft: #faf0f6;
+      --grad-primary: linear-gradient(115deg, #8a73cb 0%, #6b92ce 52%, #cf85ae 100%);
+      --grad-progress: linear-gradient(90deg, #8a73cb 0%, #6b92ce 50%, #cf85ae 100%);
+      --good: #4f95ad;
+      --good-bg: #eaf5f9;
+      --good-border: #badce8;
+      --bad: #cf85ae;
+      --bad-bg: #faf0f6;
+      --bad-border: #ecc4d8;
+      --warn: #8a73cb;
+      --warn-bg: #f1edfb;
+      --radius: 20px;
+      --shadow: 0 8px 24px rgba(44, 49, 71, 0.07);
+      --shadow-sm: 0 2px 8px rgba(44, 49, 71, 0.04);
+    }
+
+    [data-theme="dark"] {
+      --bg: #10132a;
+      --bg2: #171b3a;
+      --surface: rgba(24, 28, 56, 0.88);
+      --surface2: rgba(31, 36, 68, 0.90);
+      --ink: #e4e6f5;
+      --muted: #a2a8c4;
+      --line: #323860;
+      --primary: #b1a0dc;
+      --primary-dark: #c7bae9;
+      --primary-soft: #272348;
+      --blue: #93b3de;
+      --blue-soft: #1c2a4a;
+      --navy: #10132a;
+      --pink: #d8a2c2;
+      --pink-soft: #3a2438;
+      --grad-primary: linear-gradient(115deg, #9d8ad1 0%, #789ed4 52%, #cf93b7 100%);
+      --grad-progress: linear-gradient(90deg, #b1a0dc 0%, #93b3de 50%, #d8a2c2 100%);
+      --good: #86bdd3;
+      --good-bg: #1a3044;
+      --good-border: #3a6479;
+      --bad: #d8a2c2;
+      --bad-bg: #382238;
+      --bad-border: #7a4f70;
+      --warn: #d8a2c2;
+      --warn-bg: #2e2345;
+      --shadow: 0 10px 28px rgba(6, 8, 24, 0.32);
+      --shadow-sm: 0 2px 10px rgba(6, 8, 24, 0.22);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      position: relative;
+      z-index: 0;
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(246, 246, 251, 0.48) 100%),
+        radial-gradient(circle at top right, rgba(207, 133, 174, 0.08) 0%, transparent 34%),
+        radial-gradient(circle at bottom left, rgba(107, 146, 206, 0.09) 0%, transparent 34%),
+        url('./img/photo_2026-12-24_14-50-21.jpg');
+      background-size: cover, cover, cover, cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    [data-theme="dark"] body {
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(180deg, rgba(16, 19, 42, 0.80) 0%, rgba(16, 19, 42, 0.90) 100%),
+        radial-gradient(circle at top right, rgba(216, 162, 194, 0.12) 0%, transparent 34%),
+        radial-gradient(circle at bottom left, rgba(147, 179, 222, 0.12) 0%, transparent 34%),
+        url('./img/photo_2026-12-24_14-50-21.jpg');
+    }
+    /* لایهٔ تقویت شکل‌های ظریف داخل عکس تا روی گوشی هم دیده شوند */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image: url('./img/photo_2026-12-24_14-50-21.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0.35;
+      filter: contrast(1.35);
+    }
+    [data-theme="dark"] body::before {
+      opacity: 0.16;
+      filter: invert(1) contrast(1.35);
+      mix-blend-mode: screen;
+    }
+    .login-card, .mini-stat, .player-card, .mode-card, .home-note,
+    .back-btn, .score-badge, .game-card, .q-badge, .option-btn, .tf-btn,
+    .input-panel, .feedback, .eyebrow, .theme-toggle, .theme-toggle-small {
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    button, input { font-family: inherit; }
+    .app { width: 100%; max-width: 840px; padding-bottom: 28px; }
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .login-wrap { min-height: calc(100vh - 32px); display: flex; align-items: center; justify-content: center; padding: 12px 0; }
+    .login-card { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--primary); border-radius: 24px; padding: 24px; box-shadow: var(--shadow); width: 100%; max-width: 480px; }
+    [data-theme="dark"] .login-card { border-top-color: var(--pink); }
+    .login-top { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+    .login-hero { text-align: center; margin-bottom: 20px; }
+    .login-hero h1 { margin: 0 0 8px; font-size: 1.6rem; font-weight: 900; color: var(--ink); }
+    .login-hero p { margin: 0; color: var(--muted); font-size: 0.92rem; line-height: 1.9; }
+    .login-actions { margin-top: 16px; }
+    .login-actions .btn { width: 100%; }
+
+    .theme-toggle {
+      position: absolute;
+      top: 0;
+      left: 0;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .theme-toggle:hover { filter: brightness(0.98); }
+    .theme-toggle-small {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .theme-toggle-small:hover { filter: brightness(0.98); }
+
+    .home-hero { padding: 20px 6px 10px; text-align: center; position: relative; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(115deg, var(--primary-soft), var(--pink-soft));
+      border: 1px solid var(--line);
+      color: var(--primary);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+    .home-hero h1 {
+      margin: 0;
+      font-size: 2.2rem;
+      line-height: 1.3;
+      font-weight: 900;
+      color: var(--ink);
+      letter-spacing: -0.5px;
+    }
+    .home-hero p {
+      margin: 12px auto 0;
+      max-width: 560px;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 2;
+    }
+    .home-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 18px 0 8px; }
+    .stats-player { font-size: 0.8rem; color: var(--muted); font-weight: 500; margin-right: 8px; }
+    .mini-stat {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px 10px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .mini-stat .num { font-size: 1.5rem; font-weight: 800; color: var(--primary); line-height: 1.1; direction: ltr; }
+    .mini-stat .lbl { margin-top: 5px; font-size: 0.8rem; color: var(--muted); }
+    .home-stats .mini-stat:nth-child(1) .num { color: var(--primary); }
+    .home-stats .mini-stat:nth-child(2) .num { color: var(--blue); }
+    .home-stats .mini-stat:nth-child(3) .num { color: var(--pink); }
+    .home-stats .mini-stat:nth-child(4) .num { color: var(--navy); }
+    [data-theme="dark"] .home-stats .mini-stat:nth-child(4) .num { color: #a9b8e0; }
+
+    .section-title { margin: 22px 4px 12px; font-size: 1.05rem; font-weight: 800; color: var(--ink); }
+    .player-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .player-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .player-label { display: block; font-size: 0.9rem; font-weight: 700; color: var(--ink); margin-bottom: 8px; }
+    .player-input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--surface2);
+      color: var(--ink);
+      font-size: 1rem;
+      outline: none;
+    }
+    .player-input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(138, 115, 203, 0.12); }
+    .player-hint { margin-top: 10px; font-size: 0.82rem; color: var(--muted); line-height: 1.8; }
+    .player-error { margin-top: 6px; font-size: 0.82rem; color: var(--bad); font-weight: 700; min-height: 1.4em; }
+
+    .mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .mode-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 20px 18px;
+      text-align: right;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      min-height: 170px;
+      display: flex;
+      flex-direction: column;
+      color: var(--ink);
+    }
+    .mode-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--primary); }
+    .mode-card:active { transform: scale(0.99); }
+    .mode-icon { width: 52px; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 14px; flex-shrink: 0; }
+    .mode-card h3 { margin: 0; font-size: 1.12rem; font-weight: 800; color: var(--ink); }
+    .mode-card p { margin: 8px 0 0; color: var(--muted); font-size: 0.88rem; line-height: 1.9; flex: 1; }
+    .mode-tag {
+      margin-top: 14px;
+      display: inline-flex;
+      align-self: flex-start;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--bg2);
+      color: var(--muted);
+      border: 1px solid var(--line);
+    }
+    .icon-purple { background: var(--primary-soft); color: var(--primary); }
+    .icon-blue { background: var(--blue-soft); color: var(--blue); }
+    .icon-navy { background: #e9eaf5; color: var(--navy); }
+    .icon-pink { background: var(--pink-soft); color: var(--pink); }
+    [data-theme="dark"] .icon-purple { background: #2a2548; color: #b1a0dc; }
+    [data-theme="dark"] .icon-blue { background: #1c2a4a; color: #93b3de; }
+    [data-theme="dark"] .icon-navy { background: #202747; color: #a9b8e0; }
+    [data-theme="dark"] .icon-pink { background: #3a2438; color: #d8a2c2; }
+
+    .home-note {
+      margin-top: 18px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px 18px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 2;
+      box-shadow: var(--shadow-sm);
+    }
+    .home-note strong { color: var(--ink); }
+
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; padding: 4px 2px; }
+    .back-btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      white-space: nowrap;
+    }
+    .topbar-title { text-align: center; flex: 1; }
+    .topbar-title .mode-name { display: block; font-size: 1rem; font-weight: 800; color: var(--ink); }
+    .topbar-title .mode-sub { display: block; font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+    .score-badge {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--primary);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      min-width: 84px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+      white-space: nowrap;
+    }
+    .game-card { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 22px; box-shadow: var(--shadow); }
+    .player-name-bar { margin: 0 2px 12px; font-size: 0.85rem; color: var(--muted); }
+    .player-name-bar strong { color: var(--ink); }
+    .progress-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; color: var(--muted); font-size: 0.84rem; font-weight: 500; }
+    .progress-track { width: 100%; height: 10px; background: var(--bg2); border-radius: 999px; overflow: hidden; margin-bottom: 20px; border: 1px solid var(--line); }
+    .progress-bar { height: 100%; width: 0%; background: var(--grad-progress); border-radius: 999px; transition: width 0.3s ease; }
+    .question-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .q-badge { display: inline-flex; align-items: center; padding: 7px 12px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-size: 0.8rem; font-weight: 700; border: 1px solid var(--line); }
+    .q-count { color: var(--muted); font-size: 0.84rem; }
+    .question-box {
+      background: linear-gradient(180deg, var(--surface2) 0%, var(--primary-soft) 100%);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 24px 18px;
+      margin-bottom: 18px;
+    }
+    .question-text { font-size: 1rem; color: var(--ink); margin-bottom: 14px; line-height: 1.9; font-weight: 500; text-align: center; }
+    .equation-display {
+      direction: ltr;
+      text-align: center;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.8;
+      word-spacing: 2px;
+      padding: 8px 4px;
+      overflow-x: auto;
+    }
+    .equation-display sub { font-size: 0.62em; vertical-align: baseline; position: relative; bottom: -0.28em; }
+    .equation-display .coef { color: var(--primary); font-weight: 900; }
+    .equation-display .blank { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; padding: 2px 8px; margin: 0 4px; border-bottom: 3px solid var(--primary); color: var(--primary); font-weight: 900; }
+    .equation-display .arrow { color: var(--muted); padding: 0 8px; font-weight: 600; }
+
+    .options { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .option-btn {
+      width: 100%;
+      text-align: right;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 58px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+      color: var(--ink);
+    }
+    .option-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--surface2); }
+    .option-marker { width: 34px; height: 34px; border-radius: 10px; background: var(--bg2); color: var(--muted); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.9rem; flex-shrink: 0; border: 1px solid var(--line); }
+    .option-text { direction: ltr; text-align: left; font-size: 1.1rem; font-weight: 600; color: var(--ink); line-height: 1.8; flex: 1; overflow-x: auto; }
+    .option-text sub { font-size: 0.62em; vertical-align: baseline; position: relative; bottom: -0.28em; }
+    .option-btn.correct { border-color: var(--good-border); background: var(--good-bg); }
+    .option-btn.correct .option-marker { background: var(--good-bg); color: var(--good); border-color: var(--good-border); }
+    .option-btn.wrong { border-color: var(--bad-border); background: var(--bad-bg); }
+    .option-btn.wrong .option-marker { background: var(--bad-bg); color: var(--bad); border-color: var(--bad-border); }
+    .option-btn.dimmed { opacity: 0.65; }
+
+    .tf-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .tf-btn {
+      padding: 18px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      min-height: 64px;
+      box-shadow: var(--shadow-sm);
+    }
+    .tf-btn.true { color: var(--good); background: var(--good-bg); border-color: var(--good-border); }
+    .tf-btn.false { color: var(--bad); background: var(--bad-bg); border-color: var(--bad-border); }
+    .tf-btn.correct { background: var(--good-bg) !important; border-color: var(--good) !important; box-shadow: 0 0 0 3px rgba(134, 189, 211, 0.14); }
+    .tf-btn.wrong { background: var(--bad-bg) !important; border-color: var(--bad) !important; }
+    .tf-btn.dimmed { opacity: 0.55; }
+
+    .input-panel { background: var(--surface2); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
+    .input-panel-title { font-size: 0.92rem; font-weight: 700; color: var(--ink); margin-bottom: 14px; }
+    .coeff-inputs { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+    .coeff-field { min-width: 92px; flex: 1 1 92px; max-width: 140px; }
+    .coeff-field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+    .coeff-field .chem-label { direction: ltr; display: inline-block; font-family: 'Segoe UI', Tahoma, sans-serif; color: var(--ink); font-weight: 700; }
+    .coeff-field input {
+      width: 100%;
+      padding: 12px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-size: 1.2rem;
+      font-weight: 800;
+      text-align: center;
+      color: var(--ink);
+      outline: none;
+      direction: ltr;
+    }
+    .coeff-field input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(138, 115, 203, 0.12); }
+    .coeff-field input[readonly] { background: var(--bg2); color: var(--muted); }
+
+    .action-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 13px 20px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      min-height: 48px;
+      color: var(--ink);
+    }
+    .btn:disabled { opacity: 0.55; cursor: default; }
+    .btn-primary { background: var(--grad-primary); color: #ffffff; box-shadow: 0 6px 18px rgba(138, 115, 203, 0.20); }
+    .btn-secondary { background: var(--surface); border: 1px solid var(--line); }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+
+    .feedback { margin-top: 16px; padding: 16px 18px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface2); line-height: 1.9; font-size: 0.94rem; color: var(--ink); }
+    .feedback.good { background: var(--good-bg); border-color: var(--good-border); color: var(--good); }
+    .feedback.bad { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad); }
+    .feedback .fb-title { display: block; font-weight: 800; margin-bottom: 4px; font-size: 1rem; }
+    .nav-row { margin-top: 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .nav-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .hint-text { color: var(--muted); font-size: 0.82rem; line-height: 1.8; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 700px) {
+      /* روی گوشی تمام پهنای عکس (شکل‌های گوشه‌ها) نشان داده می‌شود و تکرار می‌گردد */
+      body {
+        background-size: cover, cover, cover, 100% auto;
+        background-position: center, center, center, center top;
+        background-repeat: no-repeat, no-repeat, no-repeat, repeat-y;
+      }
+      body::before {
+        background-size: 100% auto;
+        background-position: center top;
+        background-repeat: repeat-y;
+      }
+      h1 { font-size: 1.8rem; }
+      .player-grid { grid-template-columns: 1fr; }
+      .mode-grid { grid-template-columns: 1fr; }
+      .mode-card { min-height: 0; }
+      .game-card { padding: 16px; }
+      .equation-display { font-size: 1.45rem; }
+      .topbar { flex-wrap: wrap; }
+      .topbar-title { order: -1; width: 100%; padding-bottom: 4px; }
+      .tf-options { grid-template-columns: 1fr; }
+      .theme-toggle { position: static; margin-bottom: 12px; }
+    }
+    @media (max-width: 420px) {
+      body { padding: 10px; }
+      .home-stats { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .login-card { padding: 18px; }
+      .mini-stat { padding: 10px 6px; }
+      .mini-stat .num { font-size: 1.25rem; }
+      .equation-display { font-size: 1.25rem; }
+      .option-text { font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- صفحه ورود -->
+    <div class="screen active" id="loginScreen">
+      <div class="login-wrap">
+        <div class="login-card">
+          <div class="login-top">
+            <button class="theme-toggle-small" id="themeToggleLogin" type="button" aria-label="تغییر حالت نمایش">🌙</button>
+          </div>
+          <div class="login-hero">
+            <div class="eyebrow">⚗️ بازی موازنه شیمی</div>
+            <h1>خوش آمدی!</h1>
+            <p>قبل از شروع بازی، نام و نام خانوادگی خودت را وارد کن.</p>
+          </div>
+          <div class="player-grid">
+            <div>
+              <label class="player-label" for="loginName">نام <span style="color:var(--bad)">*</span></label>
+              <input class="player-input" id="loginName" type="text" placeholder="مثلاً: علی" maxlength="30" required />
+            </div>
+            <div>
+              <label class="player-label" for="loginFamily">نام خانوادگی <span style="color:var(--bad)">*</span></label>
+              <input class="player-input" id="loginFamily" type="text" placeholder="مثلاً: محمدی" maxlength="30" required />
+            </div>
+          </div>
+          <div class="player-hint">نام ذخیره نمی‌شود؛ فقط امتیاز و آمار بازی‌ها به همان نام متصل می‌شود.</div>
+          <div class="player-error" id="loginError"></div>
+          <div class="login-actions">
+            <button class="btn btn-primary" id="loginBtn" type="button">ورود به بازی</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- صفحه اصلی -->
+    <div class="screen" id="homeScreen">
+      <div class="home-hero">
+        <button class="theme-toggle" id="themeToggleHome" type="button" aria-label="تغییر حالت نمایش">🌙 حالت تاریک</button>
+        <div class="eyebrow">⚗️ بازی آموزشی شیمی</div>
+        <h1>بازی موازنه معادلات شیمی</h1>
+        <p>حالت بازی را انتخاب کن و با حل کردن معادله‌ها، مهارتت را در موازنه کردن تقویت کن.</p>
+      </div>
+
+      <div class="section-title">آمار بازیکن <span class="stats-player" id="homeActivePlayer">—</span></div>
+      <div class="home-stats">
+        <div class="mini-stat">
+          <div class="num" id="homeScore">0</div>
+          <div class="lbl">امتیاز کل</div>
+        </div>
+        <div class="mini-stat">
+          <div class="num" id="homeSolved">0</div>
+          <div class="lbl">پاسخ درست</div>
+        </div>
+        <div class="mini-stat">
+          <div class="num" id="homePlayed">0</div>
+          <div class="lbl">سوال حل‌شده</div>
+        </div>
+        <div class="mini-stat">
+          <div class="num" id="homeGames">0</div>
+          <div class="lbl">دوره بازی</div>
+        </div>
+      </div>
+
+      <div class="section-title">اطلاعات بازیکن</div>
+      <div class="player-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <div><strong>بازیکن:</strong> <span id="homePlayerName">—</span></div>
+          <button class="back-btn" id="changePlayerBtn" type="button">تغییر بازیکن</button>
+        </div>
+        <div class="player-hint">برای هر بازیکن، امتیاز و آمار بازی به صورت جداگانه ذخیره می‌شود.</div>
+      </div>
+
+      <div class="section-title">یک حالت را انتخاب کن</div>
+      <div class="mode-grid">
+        <button class="mode-card" data-mode="explain">
+          <div class="mode-icon icon-purple">📖</div>
+          <h3>تشریحی</h3>
+          <p>پاسخ را انتخاب کن و تشریح کامل تعداد اتم‌ها را ببین.</p>
+          <span class="mode-tag">توضیح کامل</span>
+        </button>
+
+        <button class="mode-card" data-mode="choice">
+          <div class="mode-icon icon-blue">📝</div>
+          <h3>گزینه‌ای</h3>
+          <p>معادله را ببین و گزینه‌ای که درست موازنه شده را انتخاب کن.</p>
+          <span class="mode-tag">۴ گزینه</span>
+        </button>
+
+        <button class="mode-card" data-mode="fill">
+          <div class="mode-icon icon-pink">✏️</div>
+          <h3>جای خالی</h3>
+          <p>ضریب‌های جاافتاده را پیدا کن و جای خالی‌ها را پر کن.</p>
+          <span class="mode-tag">پر کردن ضریب</span>
+        </button>
+
+        <button class="mode-card" data-mode="tf">
+          <div class="mode-icon icon-navy">✅</div>
+          <h3>درست یا غلط</h3>
+          <p>مشخص کن معادله نمایش داده شده، درست موازنه شده یا نه.</p>
+          <span class="mode-tag">تصمیم سریع</span>
+        </button>
+
+        <button class="mode-card" data-mode="input">
+          <div class="mode-icon icon-purple">🧮</div>
+          <h3>وارد کردن ضرایب</h3>
+          <p>خودت همه ضریب‌ها را وارد کن و جواب کامل را بساز.</p>
+          <span class="mode-tag">چالشی</span>
+        </button>
+      </div>
+
+      <div class="home-note">
+        <strong>راهنما:</strong> ضریب‌ها عددهایی هستند که پشت هر ماده قرار می‌گیرند و باعث می‌شوند تعداد اتم‌ها در دو طرف واکنش برابر شود.
+      </div>
+    </div>
+
+    <!-- صفحه بازی -->
+    <div class="screen" id="gameScreen">
+      <div class="topbar">
+        <button class="back-btn" id="backBtn">بازگشت</button>
+        <div class="topbar-title">
+          <span class="mode-name" id="modeName">حالت بازی</span>
+          <span class="mode-sub" id="modeSub">معادله را موازنه کن</span>
+        </div>
+        <div class="topbar-actions">
+          <button class="theme-toggle-small" id="themeToggleGame" type="button" aria-label="تغییر حالت نمایش">🌙</button>
+          <div class="score-badge">امتیاز: <span id="gameScore">0</span></div>
+        </div>
+      </div>
+
+      <div class="game-card">
+        <div class="player-name-bar" id="playerNameBar"></div>
+        <div class="progress-row">
+          <span id="progressLabel">سوال 1 از 10</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+
+        <div class="question-meta">
+          <span class="q-badge" id="difficultyBadge">سطح: آسان</span>
+          <span class="q-count" id="questionCount">سوال ۱</span>
+        </div>
+
+        <div class="question-box">
+          <div class="question-text" id="questionText"></div>
+          <div class="equation-display" id="equationDisplay"></div>
+        </div>
+
+        <div class="answer-area" id="answerArea"></div>
+
+        <div class="feedback hidden" id="feedback">
+          <span class="fb-title" id="feedbackTitle"></span>
+          <div id="feedbackText"></div>
+        </div>
+
+        <div class="nav-row">
+          <div class="hint-text" id="hintText"></div>
+          <div class="nav-actions">
+            <button class="btn btn-secondary" id="prevBtn">سوال قبلی</button>
+            <button class="btn btn-primary" id="nextBtn">سوال بعدی</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- Data ----------
+      const PUZZLES = [
+        { level: 'آسان', left: ['H2', 'O2'], right: ['H2O'], answer: [2, 1, 2] },
+        { level: 'آسان', left: ['N2', 'H2'], right: ['NH3'], answer: [1, 3, 2] },
+        { level: 'آسان', left: ['Na', 'Cl2'], right: ['NaCl'], answer: [2, 1, 2] },
+        { level: 'آسان', left: ['Mg', 'O2'], right: ['MgO'], answer: [2, 1, 2] },
+        { level: 'آسان', left: ['H2', 'Cl2'], right: ['HCl'], answer: [1, 1, 2] },
+        { level: 'آسان', left: ['CO', 'O2'], right: ['CO2'], answer: [2, 1, 2] },
+        { level: 'آسان', left: ['S', 'O2'], right: ['SO2'], answer: [1, 1, 1] },
+        { level: 'متوسط', left: ['Fe', 'O2'], right: ['Fe2O3'], answer: [4, 3, 2] },
+        { level: 'متوسط', left: ['Al', 'O2'], right: ['Al2O3'], answer: [4, 3, 2] },
+        { level: 'متوسط', left: ['CH4', 'O2'], right: ['CO2', 'H2O'], answer: [1, 2, 1, 2] },
+        { level: 'متوسط', left: ['C3H8', 'O2'], right: ['CO2', 'H2O'], answer: [1, 5, 3, 4] },
+        { level: 'متوسط', left: ['KClO3'], right: ['KCl', 'O2'], answer: [2, 2, 3] },
+        { level: 'متوسط', left: ['H2O2'], right: ['H2O', 'O2'], answer: [2, 2, 1] },
+        { level: 'متوسط', left: ['Ca(OH)2', 'HCl'], right: ['CaCl2', 'H2O'], answer: [1, 2, 1, 2] },
+        { level: 'متوسط', left: ['Zn', 'HCl'], right: ['ZnCl2', 'H2'], answer: [1, 2, 1, 1] },
+        { level: 'متوسط', left: ['NaOH', 'H2SO4'], right: ['Na2SO4', 'H2O'], answer: [2, 1, 1, 2] },
+        { level: 'سخت', left: ['Al', 'H2SO4'], right: ['Al2(SO4)3', 'H2'], answer: [2, 3, 1, 3] },
+        { level: 'سخت', left: ['Fe2O3', 'CO'], right: ['Fe', 'CO2'], answer: [1, 3, 2, 3] },
+        { level: 'سخت', left: ['Ca(OH)2', 'H3PO4'], right: ['Ca3(PO4)2', 'H2O'], answer: [3, 2, 1, 6] },
+        { level: 'سخت', left: ['C2H6', 'O2'], right: ['CO2', 'H2O'], answer: [2, 7, 4, 6] }
+      ];
+
+      const MODE_INFO = {
+        explain: { name: 'تشریحی', sub: 'با تشریح یاد بگیر', question: 'کدام گزینه موازنه درست این معادله است؟ سپس تشریح را ببین.' },
+        choice: { name: 'گزینه‌ای', sub: 'گزینه درست را انتخاب کن', question: 'کدام گزینه موازنه درست این معادله است؟' },
+        fill:   { name: 'جای خالی', sub: 'ضریب‌های درست را پیدا کن', question: 'ضریب‌های جاافتاده را وارد کن تا معادله موازنه شود.' },
+        tf:     { name: 'درست یا غلط', sub: 'درستی موازنه را بررسی کن', question: 'آیا این معادله به\u200cدرستی موازنه شده است؟' },
+        input:  { name: 'وارد کردن ضرایب', sub: 'همه ضریب‌ها را خودت وارد کن', question: 'ضریب مناسب هر ماده را وارد کن.' }
+      };
+
+      // ---------- State ----------
+      let currentMode = null;
+      let questions = [];
+      let currentIndex = 0;
+      let questionStates = [];
+      let sessionScore = 0;
+      let sessionCorrect = 0;
+      let playerFullName = '';
+      let activePlayerKey = '';
+      let allPlayerStats = {};
+      let stats = { score: 0, solved: 0, played: 0, games: 0 };
+
+      // ---------- Elements ----------
+      const homeScreen = document.getElementById('homeScreen');
+      const gameScreen = document.getElementById('gameScreen');
+      const homeScore = document.getElementById('homeScore');
+      const homeSolved = document.getElementById('homeSolved');
+      const homePlayed = document.getElementById('homePlayed');
+      const homeGames = document.getElementById('homeGames');
+      const homeActivePlayer = document.getElementById('homeActivePlayer');
+      const loginScreen = document.getElementById('loginScreen');
+      const loginNameInput = document.getElementById('loginName');
+      const loginFamilyInput = document.getElementById('loginFamily');
+      const loginError = document.getElementById('loginError');
+      const loginBtn = document.getElementById('loginBtn');
+      const homePlayerName = document.getElementById('homePlayerName');
+      const changePlayerBtn = document.getElementById('changePlayerBtn');
+      const backBtn = document.getElementById('backBtn');
+      const modeName = document.getElementById('modeName');
+      const modeSub = document.getElementById('modeSub');
+      const gameScore = document.getElementById('gameScore');
+      const playerNameBar = document.getElementById('playerNameBar');
+      const progressLabel = document.getElementById('progressLabel');
+      const progressPercent = document.getElementById('progressPercent');
+      const progressBar = document.getElementById('progressBar');
+      const difficultyBadge = document.getElementById('difficultyBadge');
+      const questionCount = document.getElementById('questionCount');
+      const questionText = document.getElementById('questionText');
+      const equationDisplay = document.getElementById('equationDisplay');
+      const answerArea = document.getElementById('answerArea');
+      const feedback = document.getElementById('feedback');
+      const feedbackTitle = document.getElementById('feedbackTitle');
+      const feedbackText = document.getElementById('feedbackText');
+      const nextBtn = document.getElementById('nextBtn');
+      const prevBtn = document.getElementById('prevBtn');
+      const hintText = document.getElementById('hintText');
+      const themeToggleHome = document.getElementById('themeToggleHome');
+      const themeToggleLogin = document.getElementById('themeToggleLogin');
+      const themeToggleGame = document.getElementById('themeToggleGame');
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+
+      // ---------- Utilities ----------
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function gcd(a, b) {
+        a = Math.abs(a); b = Math.abs(b);
+        while (b) { const t = a % b; a = b; b = t; }
+        return a || 1;
+      }
+
+      function normalizeCoeffs(arr) {
+        const g = arr.reduce((acc, v) => gcd(acc, v), 0) || 1;
+        return arr.map(v => v / g);
+      }
+
+      function sameCoeffs(a, b) {
+        if (!a || !b || a.length !== b.length) return false;
+        const na = normalizeCoeffs(a).join(',');
+        const nb = normalizeCoeffs(b).join(',');
+        return na === nb;
+      }
+
+      function formulaToHtml(formula) {
+        let out = '';
+        for (let i = 0; i < formula.length; i++) {
+          const ch = formula[i];
+          if (/[0-9]/.test(ch)) {
+            let num = ch;
+            while (i + 1 < formula.length && /[0-9]/.test(formula[i + 1])) num += formula[++i];
+            out += '<sub>' + num + '</sub>';
+          } else {
+            out += escapeHtml(ch);
+          }
+        }
+        return out;
+      }
+
+      function parseFormula(formula) {
+        let i = 0;
+        function parseGroup() {
+          const counts = {};
+          while (i < formula.length) {
+            const ch = formula[i];
+            if (ch === '(' || ch === '[' || ch === '{') {
+              i++;
+              const inner = parseGroup();
+              const mult = parseNumber();
+              for (const k in inner) counts[k] = (counts[k] || 0) + inner[k] * mult;
+            } else if (ch === ')' || ch === ']' || ch === '}') {
+              i++;
+              return counts;
+            } else if (/[A-Z]/.test(ch)) {
+              let elem = ch; i++;
+              while (i < formula.length && /[a-z]/.test(formula[i])) elem += formula[i++];
+              const num = parseNumber();
+              counts[elem] = (counts[elem] || 0) + num;
+            } else if (/\s/.test(ch)) {
+              i++;
+            } else {
+              return counts;
+            }
+          }
+          return counts;
+        }
+        function parseNumber() {
+          let n = '';
+          while (i < formula.length && /[0-9]/.test(formula[i])) n += formula[i++];
+          return n ? parseInt(n, 10) : 1;
+        }
+        return parseGroup();
+      }
+
+      function checkBalance(puzzle, coeffs) {
+        const left = puzzle.left.map((f, i) => ({ c: coeffs[i], atoms: parseFormula(f) }));
+        const right = puzzle.right.map((f, i) => ({ c: coeffs[puzzle.left.length + i], atoms: parseFormula(f) }));
+        const elements = new Set();
+        left.forEach(x => Object.keys(x.atoms).forEach(k => elements.add(k)));
+        right.forEach(x => Object.keys(x.atoms).forEach(k => elements.add(k)));
+        for (const el of elements) {
+          const l = left.reduce((s, x) => s + (x.atoms[el] || 0) * x.c, 0);
+          const r = right.reduce((s, x) => s + (x.atoms[el] || 0) * x.c, 0);
+          if (l !== r) return false;
+        }
+        return elements.size > 0;
+      }
+
+      function equationSkeleton(puzzle) {
+        const parts = [];
+        function push(formulas) {
+          formulas.forEach((f, i) => {
+            if (i > 0) parts.push('<span class="arrow">+</span>');
+            parts.push('<span class="formula">' + formulaToHtml(f) + '</span>');
+          });
+        }
+        push(puzzle.left);
+        parts.push('<span class="arrow">→</span>');
+        push(puzzle.right);
+        return parts.join(' ');
+      }
+
+      function equationWithCoeffs(puzzle, coeffs, blanks) {
+        blanks = blanks || [];
+        const parts = [];
+        function push(formulas, offset) {
+          formulas.forEach((f, i) => {
+            if (i > 0) parts.push('<span class="arrow">+</span>');
+            const idx = offset + i;
+            if (blanks.indexOf(idx) !== -1) {
+              parts.push('<span class="blank">؟</span>');
+            } else {
+              parts.push('<span class="coef">' + coeffs[idx] + '</span>');
+            }
+            parts.push('<span class="formula">' + formulaToHtml(f) + '</span>');
+          });
+        }
+        push(puzzle.left, 0);
+        parts.push('<span class="arrow">→</span>');
+        push(puzzle.right, puzzle.left.length);
+        return parts.join(' ');
+      }
+
+      function equationPlain(puzzle, coeffs) {
+        const parts = [];
+        function push(formulas, offset) {
+          formulas.forEach((f, i) => {
+            if (i > 0) parts.push('+');
+            parts.push(coeffs[offset + i] + f);
+          });
+        }
+        push(puzzle.left, 0);
+        parts.push('→');
+        push(puzzle.right, puzzle.left.length);
+        return parts.join(' ');
+      }
+
+      function getFormulaByIndex(puzzle, idx) {
+        return [...puzzle.left, ...puzzle.right][idx];
+      }
+
+      function atomExplanation(puzzle, coeffs) {
+        const left = puzzle.left.map((f, i) => ({ c: coeffs[i], atoms: parseFormula(f) }));
+        const right = puzzle.right.map((f, i) => ({ c: coeffs[puzzle.left.length + i], atoms: parseFormula(f) }));
+        const elements = new Set();
+        left.concat(right).forEach(x => Object.keys(x.atoms).forEach(k => elements.add(k)));
+        const parts = [];
+        elements.forEach(el => {
+          const l = left.reduce((s, x) => s + (x.atoms[el] || 0) * x.c, 0);
+          const r = right.reduce((s, x) => s + (x.atoms[el] || 0) * x.c, 0);
+          parts.push(el + ': چپ ' + l + '، راست ' + r);
+        });
+        return parts.join(' | ');
+      }
+
+      function makeWrongCoeffs(answer, count) {
+        const out = [];
+        const seen = new Set([normalizeCoeffs(answer).join(',')]);
+        function add(arr) {
+          const key = normalizeCoeffs(arr).join(',');
+          if (seen.has(key)) return;
+          if (arr.some(v => v < 1 || v > 12)) return;
+          seen.add(key);
+          out.push(arr);
+        }
+        for (let i = 0; i < answer.length && out.length < 8; i++) {
+          add(answer.map((v, j) => j === i ? v + 1 : v));
+          add(answer.map((v, j) => j === i ? Math.max(1, v - 1) : v));
+        }
+        if (answer.length >= 2) {
+          for (let i = 0; i < answer.length - 1 && out.length < 10; i++) {
+            const c = answer.slice();
+            const t = c[i]; c[i] = c[i + 1]; c[i + 1] = t;
+            add(c);
+          }
+        }
+        add(answer.map(v => v + 1));
+        add(answer.map(() => 1));
+        let tries = 0;
+        while (out.length < count && tries < 100) {
+          tries++;
+          const c = answer.map(v => Math.max(1, Math.min(9, v + Math.floor(Math.random() * 3) - 1)));
+          if (!sameCoeffs(c, answer)) add(c);
+        }
+        return shuffle(out).slice(0, count);
+      }
+
+      function levelPoints(level) {
+        if (level === 'سخت') return 15;
+        if (level === 'متوسط') return 10;
+        return 5;
+      }
+
+      function toFaNumber(n) {
+        const map = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+        return String(n).split('').map(ch => (map[Number(ch)] !== undefined ? map[Number(ch)] : ch)).join('');
+      }
+
+      // ---------- Question builders ----------
+      function makeQuestions(mode) {
+        const pool = shuffle(PUZZLES).slice(0, Math.min(10, PUZZLES.length));
+        return pool.map(puzzle => {
+          if (mode === 'explain') {
+            const wrongs = makeWrongCoeffs(puzzle.answer, 3);
+            const options = shuffle([puzzle.answer, ...wrongs]).map(coeffs => ({
+              coeffs: coeffs,
+              html: equationWithCoeffs(puzzle, coeffs, []),
+              correct: sameCoeffs(coeffs, puzzle.answer)
+            }));
+            return { type: 'explain', puzzle, options, explanationText: atomExplanation(puzzle, puzzle.answer) };
+          }
+          if (mode === 'choice') {
+            const wrongs = makeWrongCoeffs(puzzle.answer, 3);
+            const options = shuffle([puzzle.answer, ...wrongs]).map(coeffs => ({
+              coeffs: coeffs,
+              html: equationWithCoeffs(puzzle, coeffs, []),
+              correct: sameCoeffs(coeffs, puzzle.answer)
+            }));
+            return { type: 'choice', puzzle, options };
+          }
+          if (mode === 'tf') {
+            const showCorrect = Math.random() < 0.5;
+            let shown = puzzle.answer.slice();
+            if (!showCorrect) {
+              const wrongs = makeWrongCoeffs(puzzle.answer, 1);
+              shown = wrongs[0] || puzzle.answer.map((v, i) => i === 0 ? v + 1 : v);
+            }
+            return { type: 'tf', puzzle, shown, isCorrect: sameCoeffs(shown, puzzle.answer) };
+          }
+          if (mode === 'fill') {
+            const total = puzzle.answer.length;
+            const blankCount = total <= 2 ? 1 : (Math.random() < 0.5 ? 1 : 2);
+            const blanks = shuffle(puzzle.answer.map((_, i) => i)).slice(0, blankCount).sort((a, b) => a - b);
+            return { type: 'fill', puzzle, blanks };
+          }
+          return { type: 'input', puzzle };
+        });
+      }
+
+      // ---------- Storage / stats ----------
+      function blankStats() {
+        return { score: 0, solved: 0, played: 0, games: 0 };
+      }
+
+      function makePlayerKey(first, family) {
+        return (String(first).trim() + ' ' + String(family).trim()).replace(/\s+/g, ' ').trim();
+      }
+
+      function getStatsFor(key) {
+        const raw = allPlayerStats[key] || {};
+        return {
+          score: Number(raw.score) || 0,
+          solved: Number(raw.solved) || 0,
+          played: Number(raw.played) || 0,
+          games: Number(raw.games) || 0
+        };
+      }
+
+      function loadStats() {
+        try {
+          const raw = localStorage.getItem('chemPlayerStats');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) allPlayerStats = parsed;
+          }
+        } catch (e) {}
+      }
+
+      function saveStats() {
+        if (!activePlayerKey) return;
+        allPlayerStats[activePlayerKey] = {
+          score: Number(stats.score) || 0,
+          solved: Number(stats.solved) || 0,
+          played: Number(stats.played) || 0,
+          games: Number(stats.games) || 0
+        };
+        try { localStorage.setItem('chemPlayerStats', JSON.stringify(allPlayerStats)); } catch (e) {}
+        updateHomeStats();
+      }
+
+      function updateHomeStats() {
+        const shown = activePlayerKey ? stats : blankStats();
+        homeScore.textContent = String(shown.score);
+        homeSolved.textContent = String(shown.solved);
+        homePlayed.textContent = String(shown.played);
+        homeGames.textContent = String(shown.games);
+        if (homeActivePlayer) homeActivePlayer.textContent = activePlayerKey ? '(' + playerFullName + ')' : '—';
+        if (homePlayerName) homePlayerName.textContent = activePlayerKey ? playerFullName : '—';
+      }
+
+      function markPlayed() { stats.played++; saveStats(); }
+
+      function awardScore(puzzle) {
+        const pts = levelPoints(puzzle.level);
+        stats.score += pts;
+        stats.solved++;
+        sessionScore += pts;
+        sessionCorrect++;
+        gameScore.textContent = String(sessionScore);
+        saveStats();
+        return pts;
+      }
+
+      // ---------- Theme ----------
+      function applyTheme(theme) {
+        const dark = theme === 'dark';
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        if (themeToggleHome) themeToggleHome.textContent = dark ? '☀️ حالت روشن' : '🌙 حالت تاریک';
+        if (themeToggleLogin) themeToggleLogin.textContent = dark ? '☀️' : '🌙';
+        if (themeToggleGame) themeToggleGame.textContent = dark ? '☀️' : '🌙';
+        if (themeMeta) themeMeta.setAttribute('content', dark ? '#10132a' : '#8a73cb');
+      }
+
+      function initTheme() {
+        let saved = null;
+        try { saved = localStorage.getItem('chemTheme'); } catch (e) {}
+        if (saved !== 'dark' && saved !== 'light') {
+          saved = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+        }
+        applyTheme(saved);
+      }
+
+      function toggleTheme() {
+        const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        const next = current === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        try { localStorage.setItem('chemTheme', next); } catch (e) {}
+      }
+
+      // ---------- Navigation ----------
+      function showScreen(name) {
+        loginScreen.classList.toggle('active', name === 'login');
+        homeScreen.classList.toggle('active', name === 'home');
+        gameScreen.classList.toggle('active', name === 'game');
+      }
+
+      function login() {
+        const first = (loginNameInput ? loginNameInput.value : '').trim();
+        const family = (loginFamilyInput ? loginFamilyInput.value : '').trim();
+        if (!first || !family) {
+          loginError.textContent = (!first && !family)
+            ? 'لطفاً نام و نام خانوادگی را وارد کنید (الزامی).'
+            : (!family ? 'لطفاً نام خانوادگی را وارد کنید (الزامی).' : 'لطفاً نام را وارد کنید (الزامی).');
+          if (!family && loginFamilyInput) { loginFamilyInput.focus(); loginFamilyInput.style.borderColor = 'var(--bad)'; }
+          if (!first && loginNameInput) { loginNameInput.focus(); loginNameInput.style.borderColor = 'var(--bad)'; }
+          return;
+        }
+        loginError.textContent = '';
+        if (loginNameInput) { loginNameInput.style.borderColor = ''; loginNameInput.value = ''; }
+        if (loginFamilyInput) { loginFamilyInput.style.borderColor = ''; loginFamilyInput.value = ''; }
+
+        playerFullName = first + ' ' + family;
+        activePlayerKey = makePlayerKey(first, family);
+        stats = getStatsFor(activePlayerKey);
+        updateHomeStats();
+        showScreen('home');
+      }
+
+      function changePlayer() {
+        activePlayerKey = '';
+        playerFullName = '';
+        stats = blankStats();
+        if (loginNameInput) { loginNameInput.value = ''; loginNameInput.style.borderColor = ''; }
+        if (loginFamilyInput) { loginFamilyInput.value = ''; loginFamilyInput.style.borderColor = ''; }
+        if (loginError) loginError.textContent = '';
+        updateHomeStats();
+        showScreen('login');
+      }
+
+      function startMode(mode) {
+        if (!activePlayerKey) {
+          showScreen('login');
+          return;
+        }
+
+        currentMode = mode;
+        questions = makeQuestions(mode);
+        currentIndex = 0;
+        questionStates = questions.map(() => ({ answered: false, correct: null, userAnswer: null, feedback: null, correctText: '' }));
+        sessionScore = 0;
+        sessionCorrect = 0;
+
+        const info = MODE_INFO[mode];
+        modeName.textContent = info.name;
+        modeSub.textContent = info.sub;
+        gameScore.textContent = '0';
+        playerNameBar.innerHTML = 'بازیکن: <strong>' + escapeHtml(playerFullName) + '</strong>';
+        showScreen('game');
+        renderQuestion();
+      }
+
+      function goHome() { showScreen('home'); }
+
+      function nextQuestion() {
+        if (currentIndex < questions.length - 1) {
+          currentIndex++;
+          renderQuestion();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          showEndScreen();
+        }
+      }
+
+      function prevQuestion() {
+        if (currentIndex > 0) {
+          currentIndex--;
+          renderQuestion();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+
+      // ---------- Rendering ----------
+      function setFeedback(type, title, text) {
+        feedback.className = 'feedback ' + (type || '');
+        feedbackTitle.textContent = title;
+        feedbackText.textContent = text;
+      }
+
+      function renderQuestion() {
+        const q = questions[currentIndex];
+        const state = questionStates[currentIndex];
+        const info = MODE_INFO[currentMode];
+        const total = questions.length;
+        const num = currentIndex + 1;
+        const done = questionStates.filter(s => s.answered).length;
+        const pct = Math.round((done / total) * 100);
+
+        progressLabel.textContent = 'سوال ' + num + ' از ' + total;
+        progressPercent.textContent = pct + '%';
+        progressBar.style.width = pct + '%';
+        difficultyBadge.textContent = 'سطح: ' + q.puzzle.level;
+        questionCount.textContent = 'سوال ' + toFaNumber(num);
+        questionText.textContent = info.question;
+        hintText.textContent = '';
+
+        feedback.className = 'feedback hidden';
+        feedbackTitle.textContent = '';
+        feedbackText.textContent = '';
+
+        prevBtn.disabled = currentIndex === 0;
+        nextBtn.disabled = false;
+        nextBtn.textContent = currentIndex === total - 1 ? 'مشاهده نتیجه' : 'سوال بعدی';
+
+        if (q.type === 'explain') renderExplain(q, state);
+        else if (q.type === 'choice') renderChoice(q, state);
+        else if (q.type === 'tf') renderTF(q, state);
+        else if (q.type === 'fill') renderFill(q, state);
+        else renderInput(q, state);
+
+        if (state.answered && state.feedback) {
+          setFeedback(state.feedback.type, state.feedback.title, state.feedback.text);
+          hintText.textContent = state.correctText || '';
+        }
+      }
+
+      function renderChoice(q, state) {
+        equationDisplay.innerHTML = equationSkeleton(q.puzzle);
+        answerArea.innerHTML = '';
+        const list = document.createElement('div');
+        list.className = 'options';
+        const markers = ['الف', 'ب', 'ج', 'د'];
+
+        q.options.forEach((opt, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'option-btn';
+          btn.innerHTML = '<span class="option-marker">' + markers[i] + '</span><span class="option-text">' + opt.html + '</span>';
+
+          if (state.answered) {
+            btn.disabled = true;
+            if (opt.correct) btn.classList.add('correct');
+            else btn.classList.add('dimmed');
+            if (state.userAnswer === i && !opt.correct) { btn.classList.remove('dimmed'); btn.classList.add('wrong'); }
+          } else {
+            btn.addEventListener('click', function () { answerChoice(i); });
+          }
+          list.appendChild(btn);
+        });
+
+        answerArea.appendChild(list);
+        if (!state.answered) hintText.textContent = 'روی یکی از گزینه‌ها بزن.';
+      }
+
+      function renderExplain(q, state) {
+        renderChoice(q, state);
+        const panel = document.createElement('div');
+        panel.className = 'input-panel';
+        panel.style.marginTop = '14px';
+        const title = document.createElement('div');
+        title.className = 'input-panel-title';
+        title.textContent = state.answered ? 'تشریح موازنه:' : 'بعد از انتخاب پاسخ، تشریح کامل تعداد اتم‌ها نمایش داده می‌شود.';
+        panel.appendChild(title);
+
+        if (state.answered) {
+          const body = document.createElement('div');
+          body.textContent = 'معادله درست: ' + equationPlain(q.puzzle, q.puzzle.answer) + ' | ' + q.explanationText;
+          body.style.whiteSpace = 'pre-line';
+          body.style.lineHeight = '2';
+          body.style.fontSize = '0.9rem';
+          panel.appendChild(body);
+        }
+
+        answerArea.appendChild(panel);
+        if (!state.answered) hintText.textContent = 'گزینه درست را انتخاب کن تا تشریح نمایان شود.';
+      }
+
+      function renderTF(q, state) {
+        equationDisplay.innerHTML = equationWithCoeffs(q.puzzle, q.shown, []);
+        answerArea.innerHTML = '';
+        const wrap = document.createElement('div');
+        wrap.className = 'tf-options';
+
+        const trueBtn = document.createElement('button');
+        trueBtn.type = 'button';
+        trueBtn.className = 'tf-btn true';
+        trueBtn.textContent = 'درست است';
+
+        const falseBtn = document.createElement('button');
+        falseBtn.type = 'button';
+        falseBtn.className = 'tf-btn false';
+        falseBtn.textContent = 'غلط است';
+
+        if (state.answered) {
+          trueBtn.disabled = true;
+          falseBtn.disabled = true;
+          const correctBtn = q.isCorrect ? trueBtn : falseBtn;
+          const wrongBtn = q.isCorrect ? falseBtn : trueBtn;
+          correctBtn.classList.add('correct');
+          if (state.userAnswer === q.isCorrect) wrongBtn.classList.add('dimmed');
+          else { (state.userAnswer ? trueBtn : falseBtn).classList.add('wrong'); wrongBtn.classList.add('dimmed'); }
+        } else {
+          trueBtn.addEventListener('click', function () { answerTF(true); });
+          falseBtn.addEventListener('click', function () { answerTF(false); });
+        }
+
+        wrap.appendChild(trueBtn);
+        wrap.appendChild(falseBtn);
+        answerArea.appendChild(wrap);
+        if (!state.answered) hintText.textContent = 'بگو این موازنه درست است یا غلط.';
+      }
+
+      function renderFill(q, state) {
+        equationDisplay.innerHTML = equationWithCoeffs(q.puzzle, q.puzzle.answer, q.blanks);
+        answerArea.innerHTML = '';
+        const panel = document.createElement('div');
+        panel.className = 'input-panel';
+        const title = document.createElement('div');
+        title.className = 'input-panel-title';
+        title.textContent = 'ضریب‌های جاافتاده را وارد کن:';
+        panel.appendChild(title);
+
+        const wrap = document.createElement('div');
+        wrap.className = 'coeff-inputs';
+        q.blanks.forEach(idx => {
+          const field = document.createElement('div');
+          field.className = 'coeff-field';
+          const label = document.createElement('label');
+          label.innerHTML = 'ضریب <span class="chem-label" dir="ltr">' + formulaToHtml(getFormulaByIndex(q.puzzle, idx)) + '</span>';
+          const input = document.createElement('input');
+          input.type = 'number';
+          input.min = '1';
+          input.max = '20';
+          input.inputMode = 'numeric';
+          input.placeholder = '؟';
+          input.dataset.index = String(idx);
+          if (state.answered && state.userAnswer && state.userAnswer[idx] != null) input.value = String(state.userAnswer[idx]);
+          if (state.answered) input.readOnly = true;
+          field.appendChild(label);
+          field.appendChild(input);
+          wrap.appendChild(field);
+        });
+        panel.appendChild(wrap);
+
+        const actions = document.createElement('div');
+        actions.className = 'action-row';
+        const checkBtn = document.createElement('button');
+        checkBtn.type = 'button';
+        checkBtn.className = 'btn btn-primary';
+        checkBtn.textContent = 'بررسی پاسخ';
+        if (state.answered) checkBtn.disabled = true;
+        else checkBtn.addEventListener('click', function () { answerFill(panel, q); });
+        actions.appendChild(checkBtn);
+        panel.appendChild(actions);
+        answerArea.appendChild(panel);
+        if (!state.answered) hintText.textContent = 'عدد ضریب را وارد کن (مثلاً 2).';
+      }
+
+      function renderInput(q, state) {
+        equationDisplay.innerHTML = equationSkeleton(q.puzzle);
+        answerArea.innerHTML = '';
+        const panel = document.createElement('div');
+        panel.className = 'input-panel';
+        const title = document.createElement('div');
+        title.className = 'input-panel-title';
+        title.textContent = 'ضریب هر ماده را وارد کن:';
+        panel.appendChild(title);
+
+        const wrap = document.createElement('div');
+        wrap.className = 'coeff-inputs';
+        const all = [...q.puzzle.left, ...q.puzzle.right];
+        all.forEach((formula, idx) => {
+          const field = document.createElement('div');
+          field.className = 'coeff-field';
+          const label = document.createElement('label');
+          label.innerHTML = 'ضریب <span class="chem-label" dir="ltr">' + formulaToHtml(formula) + '</span>';
+          const input = document.createElement('input');
+          input.type = 'number';
+          input.min = '1';
+          input.max = '20';
+          input.inputMode = 'numeric';
+          input.value = (state.answered && state.userAnswer && state.userAnswer[idx] != null) ? String(state.userAnswer[idx]) : '1';
+          input.dataset.index = String(idx);
+          if (state.answered) input.readOnly = true;
+          field.appendChild(label);
+          field.appendChild(input);
+          wrap.appendChild(field);
+        });
+        panel.appendChild(wrap);
+
+        const actions = document.createElement('div');
+        actions.className = 'action-row';
+        const checkBtn = document.createElement('button');
+        checkBtn.type = 'button';
+        checkBtn.className = 'btn btn-primary';
+        checkBtn.textContent = 'بررسی پاسخ';
+        if (state.answered) checkBtn.disabled = true;
+        else checkBtn.addEventListener('click', function () { answerInput(panel, q); });
+        actions.appendChild(checkBtn);
+        panel.appendChild(actions);
+        answerArea.appendChild(panel);
+        if (!state.answered) hintText.textContent = 'برای همه مواد ضریب مشخص کن.';
+      }
+
+      // ---------- Answer handlers ----------
+      function answerChoice(index) {
+        const q = questions[currentIndex];
+        const state = questionStates[currentIndex];
+        if (state.answered) return;
+        state.answered = true;
+        state.userAnswer = index;
+        markPlayed();
+        const opt = q.options[index];
+        const correctText = 'پاسخ درست: ' + equationPlain(q.puzzle, q.puzzle.answer);
+        const explanation = q.explanationText ? ' تشریح: ' + q.explanationText : '';
+        if (opt && opt.correct) {
+          const pts = awardScore(q.puzzle);
+          state.correct = true;
+          state.feedback = { type: 'good', title: 'درست بود!', text: 'آفرین، پاسخ صحیح را انتخاب کردی. +' + pts + ' امتیاز' + explanation };
+          state.correctText = '';
+        } else {
+          state.correct = false;
+          state.feedback = { type: 'bad', title: 'نادرست بود', text: 'پاسخ درست را می‌توانی در گزینه سبز ببینی.' + explanation };
+          state.correctText = correctText;
+        }
+        renderQuestion();
+      }
+
+      function answerTF(userSaidTrue) {
+        const q = questions[currentIndex];
+        const state = questionStates[currentIndex];
+        if (state.answered) return;
+        state.answered = true;
+        state.userAnswer = userSaidTrue;
+        markPlayed();
+        const correctText = 'پاسخ درست: ' + equationPlain(q.puzzle, q.puzzle.answer);
+        if (userSaidTrue === q.isCorrect) {
+          const pts = awardScore(q.puzzle);
+          state.correct = true;
+          const explain = q.isCorrect ? 'این معادله واقعاً درست موازنه شده بود.' : 'درست تشخیص دادی، این موازنه اشتباه بود.';
+          state.feedback = { type: 'good', title: 'درست بود!', text: explain + ' +' + pts + ' امتیاز' };
+          state.correctText = '';
+        } else {
+          state.correct = false;
+          state.feedback = { type: 'bad', title: 'نادرست بود', text: correctText };
+          state.correctText = correctText;
+        }
+        renderQuestion();
+      }
+
+      function answerFill(panel, q) {
+        const state = questionStates[currentIndex];
+        if (state.answered) return;
+        const values = {};
+        const inputs = Array.from(panel.querySelectorAll('input[data-index]'));
+        for (const input of inputs) {
+          const v = parseInt(input.value, 10);
+          if (!Number.isFinite(v) || v < 1 || v > 20) {
+            setFeedback('bad', 'ورودی نامعتبر', 'لطفاً برای همه جای خالی‌ها عدد صحیح بین ۱ تا ۲۰ وارد کن.');
+            return;
+          }
+          values[Number(input.dataset.index)] = v;
+        }
+        state.answered = true;
+        state.userAnswer = values;
+        markPlayed();
+        const allCorrect = q.blanks.every(idx => values[idx] === q.puzzle.answer[idx]);
+        const correctText = 'پاسخ درست: ' + equationPlain(q.puzzle, q.puzzle.answer);
+        if (allCorrect) {
+          const pts = awardScore(q.puzzle);
+          state.correct = true;
+          state.feedback = { type: 'good', title: 'درست بود!', text: 'همه ضریب‌ها را درست وارد کردی. +' + pts + ' امتیاز' };
+          state.correctText = '';
+        } else {
+          state.correct = false;
+          state.feedback = { type: 'bad', title: 'نادرست بود', text: correctText };
+          state.correctText = correctText;
+        }
+        renderQuestion();
+      }
+
+      function answerInput(panel, q) {
+        const state = questionStates[currentIndex];
+        if (state.answered) return;
+        const coeffs = [];
+        const inputs = Array.from(panel.querySelectorAll('input[data-index]'));
+        for (const input of inputs) {
+          const v = parseInt(input.value, 10);
+          if (!Number.isFinite(v) || v < 1 || v > 20) {
+            setFeedback('bad', 'ورودی نامعتبر', 'لطفاً برای همه مواد عدد صحیح بین ۱ تا ۲۰ وارد کن.');
+            return;
+          }
+          coeffs[Number(input.dataset.index)] = v;
+        }
+        state.answered = true;
+        state.userAnswer = coeffs;
+        markPlayed();
+        const ok = checkBalance(q.puzzle, coeffs);
+        const correctText = 'پاسخ درست: ' + equationPlain(q.puzzle, q.puzzle.answer);
+        if (ok) {
+          const pts = awardScore(q.puzzle);
+          state.correct = true;
+          state.feedback = { type: 'good', title: 'درست بود!', text: 'معادله را درست موازنه کردی. +' + pts + ' امتیاز' };
+          state.correctText = '';
+        } else {
+          state.correct = false;
+          state.feedback = { type: 'bad', title: 'نادرست بود', text: correctText };
+          state.correctText = correctText;
+        }
+        renderQuestion();
+      }
+
+      function showEndScreen() {
+        const total = questions.length;
+        const pct = Math.round((sessionCorrect / total) * 100);
+        stats.games++;
+        saveStats();
+        progressLabel.textContent = 'پایان دور';
+        progressPercent.textContent = '100%';
+        progressBar.style.width = '100%';
+        difficultyBadge.textContent = 'بازیکن: ' + playerFullName;
+        questionCount.textContent = 'نتیجه';
+        questionText.textContent = 'نتیجه این دور';
+        equationDisplay.innerHTML = '<span style="font-size:1.1rem;color:var(--muted);direction:rtl;display:inline-block;">امتیاز این دور: <strong style="color:var(--primary);font-size:1.6rem;">' + sessionScore + '</strong></span>';
+
+        answerArea.innerHTML = '';
+        const panel = document.createElement('div');
+        panel.className = 'input-panel';
+        panel.innerHTML =
+          '<div style="font-size:1rem;line-height:2;color:var(--ink);">' +
+            '<div style="margin-bottom:8px;"><strong>نام بازیکن:</strong> ' + escapeHtml(playerFullName) + '</div>' +
+            '<div style="margin-bottom:8px;"><strong>امتیاز کل بازیکن:</strong> ' + stats.score + '</div>' +
+            '<div style="margin-bottom:8px;"><strong>بازی‌های انجام‌شده:</strong> ' + stats.games + '</div>' +
+            '<div style="margin-bottom:8px;"><strong>پاسخ درست:</strong> ' + sessionCorrect + ' از ' + total + '</div>' +
+            '<div style="margin-bottom:8px;"><strong>درصد موفقیت:</strong> ' + toFaNumber(pct) + '٪</div>' +
+            '<div>' + (pct >= 80 ? 'عالی بود، تسلط خوبی داری.' : (pct >= 50 ? 'خوب بود، با تمرین بیشتر بهتر هم می‌شود.' : 'اشکالی ندارد، دوباره تلاش کن و پیشرفت می‌شود.')) + '</div>' +
+          '</div>' +
+          '<div class="action-row">' +
+            '<button class="btn btn-primary" id="playAgainBtn">همین حالت را دوباره بازی کن</button>' +
+            '<button class="btn btn-secondary" id="goHomeBtn2">بازگشت به خانه</button>' +
+          '</div>';
+        answerArea.appendChild(panel);
+
+        feedback.className = 'feedback hidden';
+        hintText.textContent = '';
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+        nextBtn.textContent = 'پایان دور';
+
+        panel.querySelector('#playAgainBtn').addEventListener('click', function () { startMode(currentMode); });
+        panel.querySelector('#goHomeBtn2').addEventListener('click', goHome);
+      }
+
+      // ---------- Events ----------
+      document.querySelectorAll('.mode-card').forEach(function (card) {
+        card.addEventListener('click', function () { startMode(card.getAttribute('data-mode')); });
+      });
+
+      [loginNameInput, loginFamilyInput].forEach(function (input) {
+        if (input) {
+          input.addEventListener('input', function () {
+            input.style.borderColor = '';
+            loginError.textContent = '';
+          });
+          input.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter') login();
+          });
+        }
+      });
+
+      if (loginBtn) loginBtn.addEventListener('click', login);
+      if (changePlayerBtn) changePlayerBtn.addEventListener('click', changePlayer);
+      backBtn.addEventListener('click', goHome);
+      nextBtn.addEventListener('click', nextQuestion);
+      prevBtn.addEventListener('click', prevQuestion);
+      if (themeToggleHome) themeToggleHome.addEventListener('click', toggleTheme);
+      if (themeToggleLogin) themeToggleLogin.addEventListener('click', toggleTheme);
+      if (themeToggleGame) themeToggleGame.addEventListener('click', toggleTheme);
+
+      // ---------- Init ----------
+      initTheme();
+      loadStats();
+      if (loginNameInput) loginNameInput.value = '';
+      if (loginFamilyInput) loginFamilyInput.value = '';
+      try {
+        localStorage.removeItem('chemPlayerFirst');
+        localStorage.removeItem('chemPlayerFamily');
+      } catch (e) {}
+      updateHomeStats();
+      showScreen('login');
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').catch(function () {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "بازی موازنه شیمی",
+  "short_name": "موازنه شیمی",
+  "description": "بازی تمرین موازنه معادلات شیمی با حالت‌های مختلف",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f6fb",
+  "theme_color": "#8a73cb",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
