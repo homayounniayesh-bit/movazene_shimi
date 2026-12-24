@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'mavazeneh-v9';
+const CACHE_NAME = 'mavazeneh-v10';
 const ASSETS = [
   './',
   './index.html',
